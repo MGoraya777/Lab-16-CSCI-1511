@@ -22,28 +22,42 @@ stars = []
 hover_texts = []
 
 for repo in items:
-    name = repo.get('name', '(no anem)')
+    name = repo.get('name', '(no name)')
     url = repo.get('html_url')
     star_count = repo.get('stargazers_count', 0)
     owner = repo.get('owner', {}).get('login', '(no owner)')
     description = repo.get('description') or '(no description)'
 
     if url:
-        repo_links,append(f"<a href='{url}'>{name}</a>")
+        repo_links.append(f"<a href='{url}'>{name}</a>")
     else:
         repo_links.append(name)
 
-    stars.append(stars_count)
+    stars.append(star_count)
     hover_texts.append(f"{owner}<br />{description}")
 
+data_chart = [{
+    'type': 'bar',
+    'x': repo_links,
+    'y': stars,
+    'hovertext': hover_texts,
+    'marker': {'line': {'width':0.5}},
+    'opacity': 0.9
+}]
 
-# Make visualization.
-title = "Most-Starred Python Projects on GitHub"
-labels = {'x': 'Repository', 'y': 'Stars'}
-fig = px.bar(x=repo_links, y=stars, title=title, labels=labels,
-        hover_name=hover_texts)
+my_title = f'Most-Starred {LANGUAGE.capitalize()} Projects on GitHub'
+my_layout = {
+    'title': my_title,
+    'xaxis': {
+        'title': 'Repository',
+        'tickangle': -45,
+        'automargin': True
+    },
+    'yaxis': {'title': 'Stars'},
+    'margin': {'b': 140},
+}
 
-fig.update_layout(title_font_size=28, xaxis_title_font_size=20,
-        yaxis_title_font_size=20)
-
-fig.show()
+fig = {'data': data_chart, 'layout': my_layout}
+outfile = f'{LANGUAGE}_repos.html'
+offline.plot(fig, filename=outfile)
+print(f'Chart written to {outfile}, should open in your browser.')
