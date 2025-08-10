@@ -17,16 +17,25 @@ data = response.json()
 items = data.get('items', [])
 print(f'Found {len(items)} repositories.')
 
-repo_links, stars, hover_texts = [], [], []
-for repo_dict in repo_dicts:
-    # Turn repo names into active links.
-    repo_name = repo_dict['name']
-    repo_url = repo_dict['html_url']
-    repo_link = f"<a href='{repo_url}'>{repo_name}</a>"
-    repo_links.append(repo_link)
+repo_links = []
+stars = []
+hover_texts = []
 
-    stars.append(repo_dict['stargazers_count'])
-    #--snip--
+for repo in items:
+    name = repo.get('name', '(no anem)')
+    url = repo.get('html_url')
+    star_count = repo.get('stargazers_count', 0)
+    owner = repo.get('owner', {}).get('login', '(no owner)')
+    description = repo.get('description') or '(no description)'
+
+    if url:
+        repo_links,append(f"<a href='{url}'>{name}</a>")
+    else:
+        repo_links.append(name)
+
+    stars.append(stars_count)
+    hover_texts.append(f"{owner}<br />{description}")
+
 
 # Make visualization.
 title = "Most-Starred Python Projects on GitHub"
